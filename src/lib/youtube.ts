@@ -67,28 +67,35 @@ function extractXmlTag(block: string, tag: string): string {
   return match?.[1] ? decodeXmlEntities(match[1].trim()) : "";
 }
 
-/**
- * Infers a site video category from a YouTube video's title and description.
- */
-export function inferVideoCategory(title: string, description: string): string {
-  const text = `${title} ${description}`.toLowerCase();
-  if (/\b(rosary|novena|prayer|pray|chaplet|meditation)\b/.test(text)) {
-    return "Prayers";
-  }
-  if (/\b(pilgrimage|shrine|journey|visit)\b/.test(text)) {
-    return "Pilgrimages";
-  }
-  if (/\b(testimony|testimonies|conversion|changed my life)\b/.test(text)) {
-    return "Testimonies";
-  }
+function matchCategory(text: string): string | null {
+  const normalized = text.toLowerCase();
   if (
     /\b(visionary|visionaries|alphonsine|nathalie|marie claire|interview)\b/.test(
-      text
+      normalized
     )
   ) {
     return "Visionary Encounters";
   }
-  return "Apparitions";
+  if (/\b(rosary|novena|prayer|pray|chaplet|meditation)\b/.test(normalized)) {
+    return "Prayers";
+  }
+  if (/\b(pilgrimage|shrine|journey|visit)\b/.test(normalized)) {
+    return "Pilgrimages";
+  }
+  if (
+    /\b(testimony|testimonies|conversion|changed my life)\b/.test(normalized)
+  ) {
+    return "Testimonies";
+  }
+  return null;
+}
+
+/**
+ * Infers a site video category from a YouTube video's title and description.
+ * Title keywords take precedence over description keywords.
+ */
+export function inferVideoCategory(title: string, description: string): string {
+  return matchCategory(title) ?? matchCategory(description) ?? "Apparitions";
 }
 
 const YOUTUBE_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
