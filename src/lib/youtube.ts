@@ -1,4 +1,7 @@
+import { createLogger } from "@/lib/logger";
 import type { Video } from "@/types/strapi";
+
+const log = createLogger("youtube");
 
 /**
  * Extracts a YouTube video ID from various URL formats:
@@ -102,11 +105,12 @@ const YOUTUBE_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const ALLOWED_THUMBNAIL_HOSTS = new Set(["img.youtube.com", "i.ytimg.com"]);
 
-function parseValidDate(raw: string): string {
+function parseValidDate(raw: string, videoId: string): string {
   const candidate = raw.slice(0, 10);
   if (ISO_DATE_RE.test(candidate) && !Number.isNaN(Date.parse(candidate))) {
     return candidate;
   }
+  log.warn("feed.invalid_date", { videoId });
   return new Date().toISOString().slice(0, 10);
 }
 
@@ -123,8 +127,9 @@ function parseSafeThumbnailUrl(
       ) {
         return parsed.toString();
       }
+      log.warn("feed.untrusted_thumbnail", { videoId });
     } catch {
-      // Fall through to safe default thumbnail URL.
+      log.warn("feed.invalid_thumbnail", { videoId });
     }
   }
   return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
@@ -143,7 +148,7 @@ export function parseYouTubeFeedXml(xml: string): Video[] {
     if (!YOUTUBE_ID_RE.test(videoId) || !title) continue;
 
     const publishedRaw = extractXmlTag(entry, "published");
-    const publishedDate = parseValidDate(publishedRaw);
+    const publishedDate = parseValidDate(publishedRaw, videoId);
 
     const rawDescription = extractXmlTag(entry, "media:description");
     const firstParagraph =
@@ -184,11 +189,16 @@ export async function fetchYouTubeChannelVideos(
   try {
     const response = await fetch(feedUrl, {
       next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(8000),
     });
-    if (!response.ok) return [];
+    if (!response.ok) {
+      log.warn("feed.http_error", { status: response.status });
+      return [];
+    }
     const xml = await response.text();
     return parseYouTubeFeedXml(xml);
   } catch {
+    log.warn("feed.network_error");
     return [];
   }
 }
