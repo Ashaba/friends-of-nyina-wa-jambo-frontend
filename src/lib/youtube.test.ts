@@ -64,6 +64,9 @@ describe("inferVideoCategory", () => {
       "Testimonies"
     );
     expect(
+      inferVideoCategory("Interview: My Testimony of Conversion", "")
+    ).toBe("Testimonies");
+    expect(
       inferVideoCategory(
         "Interview with Nathalie Mukamazimpaka",
         "Nathalie discusses daily prayer and the Rosary."

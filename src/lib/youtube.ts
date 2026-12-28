@@ -70,22 +70,22 @@ function extractXmlTag(block: string, tag: string): string {
 function matchCategory(text: string): string | null {
   const normalized = text.toLowerCase();
   if (
-    /\b(visionary|visionaries|alphonsine|nathalie|marie claire|interview)\b/.test(
+    /\b(visionary|visionaries|alphonsine|nathalie|marie claire)\b/.test(
       normalized
     )
   ) {
     return "Visionary Encounters";
+  }
+  if (
+    /\b(testimony|testimonies|conversion|changed my life)\b/.test(normalized)
+  ) {
+    return "Testimonies";
   }
   if (/\b(rosary|novena|prayer|pray|chaplet|meditation)\b/.test(normalized)) {
     return "Prayers";
   }
   if (/\b(pilgrimage|shrine|journey|visit)\b/.test(normalized)) {
     return "Pilgrimages";
-  }
-  if (
-    /\b(testimony|testimonies|conversion|changed my life)\b/.test(normalized)
-  ) {
-    return "Testimonies";
   }
   return null;
 }
