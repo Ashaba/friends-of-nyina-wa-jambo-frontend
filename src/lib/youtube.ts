@@ -1,3 +1,5 @@
+import type { Video } from "@/types/strapi";
+
 /**
  * Extracts a YouTube video ID from various URL formats:
  * - https://www.youtube.com/watch?v=VIDEO_ID
@@ -47,4 +49,140 @@ export function getYouTubeEmbedUrl(url: string): string | null {
   const id = getYouTubeId(url);
   if (!id) return null;
   return `https://www.youtube.com/embed/${id}?rel=0&modestbranding=1`;
+}
+
+function decodeXmlEntities(text: string): string {
+  return text
+    .replaceAll("&amp;", "&")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#39;", "'")
+    .replaceAll("&apos;", "'");
+}
+
+function extractXmlTag(block: string, tag: string): string {
+  const match = block.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`));
+  return match?.[1] ? decodeXmlEntities(match[1].trim()) : "";
+}
+
+/**
+ * Infers a site video category from a YouTube video's title and description.
+ */
+export function inferVideoCategory(title: string, description: string): string {
+  const text = `${title} ${description}`.toLowerCase();
+  if (/\b(rosary|novena|prayer|pray|chaplet|meditation)\b/.test(text)) {
+    return "Prayers";
+  }
+  if (/\b(pilgrimage|shrine|journey|visit)\b/.test(text)) {
+    return "Pilgrimages";
+  }
+  if (/\b(testimony|testimonies|conversion|changed my life)\b/.test(text)) {
+    return "Testimonies";
+  }
+  if (
+    /\b(visionary|visionaries|alphonsine|nathalie|marie claire|interview)\b/.test(
+      text
+    )
+  ) {
+    return "Visionary Encounters";
+  }
+  return "Apparitions";
+}
+
+/**
+ * Parses YouTube's public Atom RSS feed XML into Video items.
+ */
+export function parseYouTubeFeedXml(xml: string): Video[] {
+  const entries = xml.match(/<entry>[\s\S]*?<\/entry>/g) ?? [];
+  const videos: Video[] = [];
+
+  for (const [index, entry] of entries.entries()) {
+    const videoId = extractXmlTag(entry, "yt:videoId");
+    const title = extractXmlTag(entry, "title");
+    if (!videoId || !title) continue;
+
+    const publishedRaw = extractXmlTag(entry, "published");
+    const publishedDate = publishedRaw
+      ? publishedRaw.slice(0, 10)
+      : new Date().toISOString().slice(0, 10);
+
+    const rawDescription = extractXmlTag(entry, "media:description");
+    const firstParagraph =
+      rawDescription
+        .split(/\r?\n\s*\r?\n/)
+        .map((p) => p.replace(/\s+/g, " ").trim())
+        .find(Boolean) ?? "";
+
+    const thumbMatch = entry.match(/<media:thumbnail[^>]+url="([^"]+)"/);
+    const thumbnail = thumbMatch?.[1]
+      ? decodeXmlEntities(thumbMatch[1])
+      : `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+
+    videos.push({
+      id: 100000 + index,
+      title,
+      youtubeUrl: `https://www.youtube.com/watch?v=${videoId}`,
+      description: firstParagraph,
+      category: inferVideoCategory(title, rawDescription),
+      publishedDate,
+      thumbnail,
+    });
+  }
+
+  return videos;
+}
+
+/**
+ * Fetches recent uploads from a YouTube channel's public RSS feed.
+ * Returns an empty array when channelId is not configured or the request fails.
+ */
+export async function fetchYouTubeChannelVideos(
+  channelId?: string
+): Promise<Video[]> {
+  const trimmedId = channelId?.trim();
+  if (!trimmedId) return [];
+
+  const feedUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(trimmedId)}`;
+
+  try {
+    const response = await fetch(feedUrl, {
+      next: { revalidate: 3600 },
+    });
+    if (!response.ok) return [];
+    const xml = await response.text();
+    return parseYouTubeFeedXml(xml);
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Merges CMS videos and YouTube RSS videos, deduplicating by YouTube video ID
+ * (CMS metadata takes precedence) and sorting newest first.
+ */
+export function mergeVideos(
+  cmsVideos: Video[] | null,
+  youtubeVideos: Video[]
+): Video[] | null {
+  const cms = cmsVideos ?? [];
+  if (cms.length === 0 && youtubeVideos.length === 0) return null;
+
+  const seenIds = new Set<string>();
+  const merged: Video[] = [];
+
+  for (const video of cms) {
+    const ytId = getYouTubeId(video.youtubeUrl);
+    if (ytId) seenIds.add(ytId);
+    merged.push(video);
+  }
+
+  for (const video of youtubeVideos) {
+    const ytId = getYouTubeId(video.youtubeUrl);
+    if (ytId && seenIds.has(ytId)) continue;
+    if (ytId) seenIds.add(ytId);
+    merged.push(video);
+  }
+
+  return merged.sort((a, b) => b.publishedDate.localeCompare(a.publishedDate));
 }

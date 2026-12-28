@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getVideos } from "@/lib/strapi";
+import { fetchYouTubeChannelVideos, mergeVideos } from "@/lib/youtube";
 import { PageLayout } from "@/components/page-layout";
 import { PageHero } from "@/components/page-hero";
 import { sitePhotos } from "@/lib/site-photos";
@@ -13,7 +14,11 @@ export const metadata: Metadata = {
 };
 
 export default async function VideosPage(): Promise<React.JSX.Element> {
-  const videos = await getVideos();
+  const [cmsVideos, youtubeVideos] = await Promise.all([
+    getVideos(),
+    fetchYouTubeChannelVideos(process.env.YOUTUBE_CHANNEL_ID),
+  ]);
+  const videos = mergeVideos(cmsVideos, youtubeVideos);
 
   return (
     <PageLayout>
