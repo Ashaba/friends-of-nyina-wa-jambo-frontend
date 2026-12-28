@@ -67,6 +67,7 @@ const fallbackVideos: Video[] = [
 
 const videoCategories = [
   "All",
+  "Apparitions",
   "Pilgrimages",
   "Visionary Encounters",
   "Testimonies",
@@ -75,6 +76,8 @@ const videoCategories = [
 
 function getCategoryColor(category: string): string {
   switch (category) {
+    case "Apparitions":
+      return "bg-primary text-primary-foreground";
     case "Pilgrimages":
       return "bg-primary text-primary-foreground";
     case "Visionary Encounters":
