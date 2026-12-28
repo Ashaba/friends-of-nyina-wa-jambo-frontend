@@ -90,6 +90,38 @@ export function inferVideoCategory(title: string, description: string): string {
   return "Apparitions";
 }
 
+const YOUTUBE_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const ALLOWED_THUMBNAIL_HOSTS = new Set(["img.youtube.com", "i.ytimg.com"]);
+
+function parseValidDate(raw: string): string {
+  const candidate = raw.slice(0, 10);
+  if (ISO_DATE_RE.test(candidate) && !Number.isNaN(Date.parse(candidate))) {
+    return candidate;
+  }
+  return new Date().toISOString().slice(0, 10);
+}
+
+function parseSafeThumbnailUrl(
+  rawUrl: string | undefined,
+  videoId: string
+): string {
+  if (rawUrl) {
+    try {
+      const parsed = new URL(decodeXmlEntities(rawUrl));
+      if (
+        parsed.protocol === "https:" &&
+        ALLOWED_THUMBNAIL_HOSTS.has(parsed.hostname)
+      ) {
+        return parsed.toString();
+      }
+    } catch {
+      // Fall through to safe default thumbnail URL.
+    }
+  }
+  return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+}
+
 /**
  * Parses YouTube's public Atom RSS feed XML into Video items.
  */
@@ -100,12 +132,10 @@ export function parseYouTubeFeedXml(xml: string): Video[] {
   for (const [index, entry] of entries.entries()) {
     const videoId = extractXmlTag(entry, "yt:videoId");
     const title = extractXmlTag(entry, "title");
-    if (!videoId || !title) continue;
+    if (!YOUTUBE_ID_RE.test(videoId) || !title) continue;
 
     const publishedRaw = extractXmlTag(entry, "published");
-    const publishedDate = publishedRaw
-      ? publishedRaw.slice(0, 10)
-      : new Date().toISOString().slice(0, 10);
+    const publishedDate = parseValidDate(publishedRaw);
 
     const rawDescription = extractXmlTag(entry, "media:description");
     const firstParagraph =
@@ -115,9 +145,7 @@ export function parseYouTubeFeedXml(xml: string): Video[] {
         .find(Boolean) ?? "";
 
     const thumbMatch = entry.match(/<media:thumbnail[^>]+url="([^"]+)"/);
-    const thumbnail = thumbMatch?.[1]
-      ? decodeXmlEntities(thumbMatch[1])
-      : `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+    const thumbnail = parseSafeThumbnailUrl(thumbMatch?.[1], videoId);
 
     videos.push({
       id: 100000 + index,
