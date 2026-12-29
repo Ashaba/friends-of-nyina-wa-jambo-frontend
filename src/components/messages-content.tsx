@@ -159,7 +159,7 @@ export function MessagesContent(): React.JSX.Element {
                   Alphonsine, Nathalie, and Marie Claire.
                 </p>
                 <p>
-                  Remarkably, during the visions on August 19, 1982, the
+                  Remarkably, during the visions on August 15, 1982, the
                   visionaries were shown terrifying images of Rwanda engulfed in
                   violence and bloodshed. This prophetic warning was tragically
                   fulfilled during the{" "}

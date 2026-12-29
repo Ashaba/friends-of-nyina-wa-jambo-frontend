@@ -1,5 +1,19 @@
 import Link from "next/link";
+import { MessageCircle, Phone } from "lucide-react";
 import { SiteLogo } from "@/components/site-logo";
+
+const contactLinks = [
+  {
+    label: "+256 782 605 693",
+    href: "tel:+256782605693",
+    kind: "phone" as const,
+  },
+  {
+    label: "+256 772 014 191 (WhatsApp)",
+    href: "https://wa.me/256772014191",
+    kind: "whatsapp" as const,
+  },
+];
 
 const footerLinks = [
   {
@@ -33,7 +47,7 @@ export function SiteFooter(): React.JSX.Element {
   return (
     <footer className="border-t border-border bg-primary text-primary-foreground">
       <div className="mx-auto max-w-7xl px-6 py-16 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-5">
           {/* Brand */}
           <div className="flex flex-col gap-4">
             <Link href="/" className="flex items-center gap-2">
@@ -74,6 +88,39 @@ export function SiteFooter(): React.JSX.Element {
               </ul>
             </div>
           ))}
+
+          {/* Contact */}
+          <div>
+            <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider">
+              Contact
+            </h3>
+            <ul className="flex flex-col gap-3">
+              {contactLinks.map((contact) => (
+                <li key={contact.href}>
+                  <a
+                    href={contact.href}
+                    target={contact.kind === "whatsapp" ? "_blank" : undefined}
+                    rel={
+                      contact.kind === "whatsapp"
+                        ? "noopener noreferrer"
+                        : undefined
+                    }
+                    className="inline-flex items-center gap-2 text-sm text-primary-foreground/70 transition-colors hover:text-primary-foreground"
+                  >
+                    {contact.kind === "whatsapp" ? (
+                      <MessageCircle
+                        className="h-4 w-4 shrink-0"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    )}
+                    <span>{contact.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-primary-foreground/20 pt-8 md:flex-row">
