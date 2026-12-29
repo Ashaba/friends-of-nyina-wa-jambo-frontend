@@ -9,6 +9,11 @@ const contactLinks = [
     kind: "phone" as const,
   },
   {
+    label: "+256 701 605 693",
+    href: "tel:+256701605693",
+    kind: "phone" as const,
+  },
+  {
     label: "+256 772 014 191 (WhatsApp)",
     href: "https://wa.me/256772014191",
     kind: "whatsapp" as const,

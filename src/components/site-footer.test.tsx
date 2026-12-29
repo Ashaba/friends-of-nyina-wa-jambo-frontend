@@ -11,6 +11,11 @@ describe("SiteFooter", () => {
     });
     expect(phoneLink.getAttribute("href")).toBe("tel:+256782605693");
 
+    const secondPhoneLink = screen.getByRole("link", {
+      name: /\+256 701 605 693/i,
+    });
+    expect(secondPhoneLink.getAttribute("href")).toBe("tel:+256701605693");
+
     const whatsappLink = screen.getByRole("link", {
       name: /\+256 772 014 191 \(WhatsApp\)/i,
     });
