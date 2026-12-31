@@ -2,6 +2,8 @@ export const siteUrl = new URL("https://www.friendsofnyinawajambo.org");
 
 export const siteName = "Friends of Nyina wa Jambo";
 
+export const contactEmail = "info@friendsofnyinawajambo.org";
+
 export const siteDescription =
   "Our Lady of Kibeho, Mother of the Word: the Virgin Mary's apparitions in Rwanda, the only Church-approved Marian apparitions in Africa. Read her Message and pray with us.";
 

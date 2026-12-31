@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { getEventCountdown, type EventCountdown } from "@/lib/countdowns";
 import { describeEventDates } from "@/lib/event-dates";
 import { sitePhotos } from "@/lib/site-photos";
+import { contactEmail } from "@/lib/site";
 import type { Event } from "@/types/strapi";
 
 const fallbackEvents: Event[] = [
@@ -327,13 +328,20 @@ export function EventsContent({
                   <p className="leading-relaxed text-foreground/75">
                     {event.description}
                   </p>
-                  <Button
-                    className="mt-4 bg-primary text-primary-foreground hover:bg-primary/90"
-                    size="sm"
-                  >
-                    <Users className="mr-2 h-4 w-4" />
-                    Register Interest
-                  </Button>
+                  {!showsExamples && (
+                    <Button
+                      asChild
+                      className="mt-4 bg-primary text-primary-foreground hover:bg-primary/90"
+                      size="sm"
+                    >
+                      <a
+                        href={`mailto:${contactEmail}?subject=${encodeURIComponent(`Event Interest: ${event.title}`)}`}
+                      >
+                        <Users className="mr-2 h-4 w-4" />
+                        Register Interest
+                      </a>
+                    </Button>
+                  )}
                 </div>
               </div>
             ))}

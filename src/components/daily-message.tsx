@@ -117,7 +117,7 @@ export function DailyMessage({
   }, [cmsMessage]);
 
   return (
-    <section className="bg-secondary px-6 py-20">
+    <section id="daily" className="scroll-mt-20 bg-secondary px-6 py-20">
       <div className="mx-auto max-w-4xl text-center">
         <div className="mb-6 flex items-center justify-center gap-2">
           <BookOpen className="h-5 w-5 text-primary" />

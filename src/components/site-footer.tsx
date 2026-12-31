@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Mail, MessageCircle, Phone, type LucideIcon } from "lucide-react";
 import { SiteLogo } from "@/components/site-logo";
+import { contactEmail } from "@/lib/site";
 
 type ContactKind = "email" | "phone" | "whatsapp";
 
@@ -16,8 +17,8 @@ const contactLinks: ReadonlyArray<{
   kind: ContactKind;
 }> = [
   {
-    label: "info@friendsofnyinawajambo.org",
-    href: "mailto:info@friendsofnyinawajambo.org",
+    label: contactEmail,
+    href: `mailto:${contactEmail}`,
     kind: "email",
   },
   {
@@ -42,7 +43,7 @@ const footerLinks = [
     title: "Discover",
     links: [
       { name: "Message of Our Lady of Kibeho", href: "/messages" },
-      { name: "Daily Reflection", href: "/messages#daily" },
+      { name: "Daily Reflection", href: "/#daily" },
       { name: "About the Apparitions", href: "/messages#about" },
     ],
   },

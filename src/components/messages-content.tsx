@@ -124,7 +124,7 @@ export function MessagesContent(): React.JSX.Element {
   return (
     <>
       {/* About Section */}
-      <section id="about" className="px-6 py-20">
+      <section id="about" className="scroll-mt-20 px-6 py-20">
         <div className="mx-auto max-w-7xl">
           <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-2">
             <div>
