@@ -106,3 +106,11 @@ test("EventsContent wires Register Interest to the contact email with the event 
     "mailto:info@friendsofnyinawajambo.org?subject=Event%20Interest%3A%20Pilgrimage%20to%20Kibeho"
   );
 });
+
+test("EventsContent omits Register Interest on fallback example events", () => {
+  render(<EventsContent cmsEvents={[]} today="2026-01-01" />);
+
+  expect(
+    screen.queryByRole("link", { name: /Register Interest/i })
+  ).not.toBeInTheDocument();
+});
