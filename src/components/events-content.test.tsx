@@ -91,3 +91,18 @@ test("EventsContent showing the example events does not count to their made-up d
     screen.getByRole("button", { name: /Novena to Our Lady of Kibeho/ })
   ).toHaveTextContent(/^Novena/);
 });
+
+test("EventsContent wires Register Interest to the contact email with the event title", () => {
+  render(
+    <EventsContent
+      cmsEvents={[event({ id: 1, title: "Pilgrimage to Kibeho" })]}
+      today="2026-01-01"
+    />
+  );
+
+  const link = screen.getByRole("link", { name: /Register Interest/i });
+  expect(link).toHaveAttribute(
+    "href",
+    "mailto:info@friendsofnyinawajambo.org?subject=Event%20Interest%3A%20Pilgrimage%20to%20Kibeho"
+  );
+});

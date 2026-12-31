@@ -1,6 +1,23 @@
+import type { ReactNode } from "react";
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { SiteFooter } from "./site-footer";
+
+vi.mock("next/link", () => ({
+  __esModule: true,
+  default: ({
+    href,
+    children,
+    ...rest
+  }: {
+    href: string;
+    children: ReactNode;
+  }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
 
 describe("SiteFooter", () => {
   it("renders email, phone, and WhatsApp contact links", () => {
@@ -32,5 +49,12 @@ describe("SiteFooter", () => {
     );
     expect(whatsappLink.getAttribute("target")).toBe("_blank");
     expect(whatsappLink.getAttribute("rel")).toBe("noopener noreferrer");
+  });
+
+  it("links Daily Reflection to the homepage daily section", () => {
+    render(<SiteFooter />);
+
+    const dailyLink = screen.getByRole("link", { name: /Daily Reflection/i });
+    expect(dailyLink.getAttribute("href")).toBe("/#daily");
   });
 });
