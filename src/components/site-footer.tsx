@@ -101,7 +101,7 @@ export function SiteFooter(): React.JSX.Element {
                   <li key={link.name}>
                     <Link
                       href={link.href}
-                      className="text-sm text-primary-foreground/70 transition-colors hover:text-primary-foreground"
+                      className="text-sm text-primary-foreground/90 transition-colors hover:text-primary-foreground"
                     >
                       {link.name}
                     </Link>
@@ -131,7 +131,7 @@ export function SiteFooter(): React.JSX.Element {
                           ? "noopener noreferrer"
                           : undefined
                       }
-                      className="inline-flex items-center gap-2 text-sm text-primary-foreground/70 transition-colors hover:text-primary-foreground"
+                      className="inline-flex items-center gap-2 text-sm text-primary-foreground/90 transition-colors hover:text-primary-foreground"
                     >
                       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span
