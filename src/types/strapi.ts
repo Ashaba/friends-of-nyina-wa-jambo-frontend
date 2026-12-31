@@ -151,6 +151,7 @@ export interface FormResult {
  */
 export interface SpamGuardFields {
   website?: string;
+  turnstileToken?: string;
 }
 
 export interface NewsletterSubscription extends SpamGuardFields {

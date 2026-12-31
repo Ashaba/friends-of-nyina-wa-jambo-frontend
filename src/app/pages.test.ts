@@ -12,10 +12,18 @@ const pages = readdirSync(__dirname, { recursive: true, encoding: "utf8" })
   }));
 
 describe("pages", () => {
-  it("are all listed in the sitemap, so new pages are not left out", () => {
+  it("are all listed in the sitemap (unless noindex), so new pages are not left out", async () => {
     const sitemapPaths = sitemap().map((entry) => new URL(entry.url).pathname);
+    const indexablePaths: string[] = [];
+    for (const { file, path } of pages) {
+      const { metadata }: { metadata: Metadata } = await import(`./${file}`);
+      const robots = metadata.robots;
+      const isNoIndex =
+        typeof robots === "object" && robots !== null && robots.index === false;
+      if (!isNoIndex) indexablePaths.push(path);
+    }
 
-    expect(sitemapPaths.sort()).toEqual(pages.map(({ path }) => path).sort());
+    expect(sitemapPaths.sort()).toEqual(indexablePaths.sort());
   });
 
   it("use absolute sitemap URLs on the production domain", () => {
