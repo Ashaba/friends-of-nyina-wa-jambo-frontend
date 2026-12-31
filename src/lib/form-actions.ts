@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { postAPI } from "@/lib/strapi";
 import { createLogger } from "@/lib/logger";
 import { createRateLimiter } from "@/lib/rate-limit";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 import type {
   FormResult,
   NewsletterSubscription,
@@ -111,10 +112,24 @@ export async function subscribeToNewsletter(
     return { ok: true };
   }
 
-  const verdict = newsletterLimiter.check(await callerKey());
+  const caller = await callerKey();
+  const verdict = newsletterLimiter.check(caller);
   if (!verdict.allowed) {
     log.warn("submit.rejected", { form: "newsletter", reason: "rate-limit" });
     return tooManyAttempts(verdict.retryAfterSeconds);
+  }
+
+  const turnstile = await verifyTurnstileToken(input.turnstileToken, caller);
+  if (!turnstile.ok) {
+    log.warn("submit.rejected", {
+      form: "newsletter",
+      reason: "turnstile",
+      detail: turnstile.reason,
+    });
+    return {
+      ok: false,
+      error: "Please complete the verification check and try again.",
+    };
   }
 
   const firstName = clean(input.firstName, 80);
@@ -148,13 +163,27 @@ export async function submitPrayerRequest(
     return { ok: true };
   }
 
-  const verdict = prayerRequestLimiter.check(await callerKey());
+  const caller = await callerKey();
+  const verdict = prayerRequestLimiter.check(caller);
   if (!verdict.allowed) {
     log.warn("submit.rejected", {
       form: "prayer-request",
       reason: "rate-limit",
     });
     return tooManyAttempts(verdict.retryAfterSeconds);
+  }
+
+  const turnstile = await verifyTurnstileToken(input.turnstileToken, caller);
+  if (!turnstile.ok) {
+    log.warn("submit.rejected", {
+      form: "prayer-request",
+      reason: "turnstile",
+      detail: turnstile.reason,
+    });
+    return {
+      ok: false,
+      error: "Please complete the verification check and try again.",
+    };
   }
 
   const intention = clean(input.intention, 5000);
@@ -178,4 +207,19 @@ export async function submitPrayerRequest(
   });
 
   return toResult("prayer-request", outcome);
+}
+
+export async function confirmNewsletterSubscription(
+  rawToken: string
+): Promise<FormResult> {
+  const token = clean(rawToken, 1024);
+  if (!token) {
+    return {
+      ok: false,
+      error: "This confirmation link is invalid or has expired.",
+    };
+  }
+
+  const outcome = await postAPI("/newsletter-subscribers/confirm", { token });
+  return toResult("newsletter-confirm", outcome);
 }

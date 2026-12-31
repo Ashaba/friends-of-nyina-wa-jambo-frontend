@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { HoneypotField } from "@/components/honeypot-field";
+import { TurnstileWidget } from "@/components/turnstile-widget";
 import {
   Mail,
   BookOpen,
@@ -48,6 +49,7 @@ export function NewsletterContent(): React.JSX.Element {
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
   async function handleSubmit(
     e: React.FormEvent<HTMLFormElement>
@@ -66,13 +68,15 @@ export function NewsletterContent(): React.JSX.Element {
       email: String(formData.get("nlEmail") ?? ""),
       preferences: formData.getAll("preferences").map(String),
       website: String(formData.get("website") ?? ""),
+      turnstileToken: String(formData.get("turnstileToken") ?? ""),
     });
 
     setIsSubmitting(false);
 
-    // Only show the welcome once the address is actually stored.
+    // Only show the confirmation prompt once the signup is actually stored.
     if (!result.ok) {
       setError(result.error ?? null);
+      setTurnstileResetKey((n) => n + 1);
       return;
     }
     setSubmitted(true);
@@ -125,12 +129,12 @@ export function NewsletterContent(): React.JSX.Element {
                   <CheckCircle2 className="h-8 w-8 text-primary" />
                 </div>
                 <h2 className="font-serif text-2xl font-bold text-foreground">
-                  Welcome, Friend of Nyina wa Jambo!
+                  Check Your Email to Confirm
                 </h2>
                 <p className="leading-relaxed text-muted-foreground">
-                  Thank you for joining the Friends of Nyina wa Jambo.
-                  You&rsquo;ll receive your first message soon. May Our Lady of
-                  Kibeho, Mother of the Word, bless you and your family.
+                  We&rsquo;ve sent a confirmation link to your email address.
+                  Please open it to complete your subscription to Friends of
+                  Nyina wa Jambo.
                 </p>
                 <Button
                   onClick={() => setSubmitted(false)}
@@ -242,6 +246,8 @@ export function NewsletterContent(): React.JSX.Element {
                       <p className="leading-relaxed">{error}</p>
                     </div>
                   )}
+
+                  <TurnstileWidget resetKey={turnstileResetKey} />
 
                   <Button
                     type="submit"

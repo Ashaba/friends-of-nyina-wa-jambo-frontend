@@ -10,8 +10,11 @@ vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "x-forwarded-for": forwardedFor }),
 }));
 
-const { subscribeToNewsletter, submitPrayerRequest } =
-  await import("@/lib/form-actions");
+const {
+  subscribeToNewsletter,
+  submitPrayerRequest,
+  confirmNewsletterSubscription,
+} = await import("@/lib/form-actions");
 
 const validSubscription = {
   firstName: "Alphonsine",
@@ -162,5 +165,46 @@ describe("submitPrayerRequest", () => {
 
     expect(result).toEqual({ ok: true });
     expect(postAPI).not.toHaveBeenCalled();
+  });
+
+  it("rejects submissions when Turnstile is enabled and token is missing", async () => {
+    const prev = process.env.TURNSTILE_SECRET_KEY;
+    process.env.TURNSTILE_SECRET_KEY = "test-secret";
+    try {
+      const result = await submitPrayerRequest({
+        category: "Healing",
+        intention: "Please pray for us.",
+        isPublic: false,
+      });
+
+      expect(result.ok).toBe(false);
+      expect(result.error).toMatch(/verification/i);
+      expect(postAPI).not.toHaveBeenCalled();
+    } finally {
+      if (prev === undefined) delete process.env.TURNSTILE_SECRET_KEY;
+      else process.env.TURNSTILE_SECRET_KEY = prev;
+    }
+  });
+});
+
+describe("confirmNewsletterSubscription", () => {
+  beforeEach(() => {
+    postAPI.mockReset().mockResolvedValue({ ok: true, status: "success" });
+  });
+
+  it("rejects an empty token without calling the backend", async () => {
+    const result = await confirmNewsletterSubscription("   ");
+
+    expect(result.ok).toBe(false);
+    expect(postAPI).not.toHaveBeenCalled();
+  });
+
+  it("posts the token to the confirmation endpoint", async () => {
+    const result = await confirmNewsletterSubscription("signed.token");
+
+    expect(result).toEqual({ ok: true });
+    expect(postAPI).toHaveBeenCalledWith("/newsletter-subscribers/confirm", {
+      token: "signed.token",
+    });
   });
 });

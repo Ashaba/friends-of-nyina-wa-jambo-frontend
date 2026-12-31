@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { HoneypotField } from "@/components/honeypot-field";
+import { TurnstileWidget } from "@/components/turnstile-widget";
 import { Heart, Send, CheckCircle2, Loader2, AlertCircle } from "lucide-react";
 import { submitPrayerRequest } from "@/lib/form-actions";
 
@@ -25,6 +26,7 @@ export function PrayerRequestForm(): React.JSX.Element {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
   async function handleSubmit(
     e: React.FormEvent<HTMLFormElement>
@@ -44,6 +46,7 @@ export function PrayerRequestForm(): React.JSX.Element {
       intention: String(formData.get("intention") ?? ""),
       isPublic: formData.get("isPublic") === "on",
       website: String(formData.get("website") ?? ""),
+      turnstileToken: String(formData.get("turnstileToken") ?? ""),
     });
 
     setIsSubmitting(false);
@@ -52,6 +55,7 @@ export function PrayerRequestForm(): React.JSX.Element {
     // failure here means someone believes they are being prayed for.
     if (!result.ok) {
       setError(result.error ?? null);
+      setTurnstileResetKey((n) => n + 1);
       return;
     }
     setSubmitted(true);
@@ -237,6 +241,8 @@ export function PrayerRequestForm(): React.JSX.Element {
                   <p className="leading-relaxed">{error}</p>
                 </div>
               )}
+
+              <TurnstileWidget resetKey={turnstileResetKey} />
 
               <Button
                 type="submit"
