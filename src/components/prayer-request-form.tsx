@@ -242,7 +242,7 @@ export function PrayerRequestForm(): React.JSX.Element {
                 </div>
               )}
 
-              <TurnstileWidget resetKey={turnstileResetKey} />
+              <TurnstileWidget key={turnstileResetKey} />
 
               <Button
                 type="submit"

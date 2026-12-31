@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface TurnstileAPI {
   render: (
@@ -13,7 +13,6 @@ interface TurnstileAPI {
       "error-callback"?: () => void;
     }
   ) => string;
-  reset: (widgetId: string) => void;
   remove: (widgetId: string) => void;
 }
 
@@ -27,34 +26,23 @@ const SCRIPT_ID = "cf-turnstile-script";
 const SCRIPT_SRC =
   "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
-interface TurnstileWidgetProps {
-  /** Increment to reset the widget and obtain a fresh token after a failed submit. */
-  resetKey?: number;
-}
-
 /**
  * Renders a Cloudflare Turnstile verification widget and stores the resulting
  * token in a hidden `turnstileToken` form input.
  *
- * Renders nothing when `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is unset.
+ * Pass a changing `key` prop from the parent form to remount and obtain a fresh
+ * token after a failed submission. Renders nothing when
+ * `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is unset.
  */
-export function TurnstileWidget({
-  resetKey = 0,
-}: TurnstileWidgetProps): React.JSX.Element | null {
+export function TurnstileWidget(): React.JSX.Element | null {
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
   const containerRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
   const widgetIdRef = useRef<string | null>(null);
+  const [token, setToken] = useState("");
 
   useEffect(() => {
     if (!siteKey) return;
     let cancelled = false;
-
-    const setToken = (value: string): void => {
-      if (inputRef.current) {
-        inputRef.current.value = value;
-      }
-    };
 
     const mountWidget = (): void => {
       if (cancelled || !containerRef.current || !window.turnstile) return;
@@ -102,27 +90,12 @@ export function TurnstileWidget({
     };
   }, [siteKey]);
 
-  useEffect(() => {
-    if (resetKey === 0) return;
-    if (inputRef.current) {
-      inputRef.current.value = "";
-    }
-    if (widgetIdRef.current && window.turnstile) {
-      window.turnstile.reset(widgetIdRef.current);
-    }
-  }, [resetKey]);
-
   if (!siteKey) return null;
 
   return (
     <div>
       <div ref={containerRef} />
-      <input
-        ref={inputRef}
-        type="hidden"
-        name="turnstileToken"
-        defaultValue=""
-      />
+      <input type="hidden" name="turnstileToken" value={token} readOnly />
     </div>
   );
 }
