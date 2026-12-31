@@ -29,6 +29,9 @@ export function NewsletterConfirmContent({
 
   useEffect(() => {
     if (!token.trim()) return;
+    if (typeof window !== "undefined" && window.location.search) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
     let active = true;
 
     confirmNewsletterSubscription(token)
