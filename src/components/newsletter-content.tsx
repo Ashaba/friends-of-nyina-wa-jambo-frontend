@@ -129,7 +129,7 @@ export function NewsletterContent(): React.JSX.Element {
                   <CheckCircle2 className="h-8 w-8 text-primary" />
                 </div>
                 <h2 className="font-serif text-2xl font-bold text-foreground">
-                  Almost Done &mdash; Check Your Email
+                  Check Your Email to Confirm
                 </h2>
                 <p className="leading-relaxed text-muted-foreground">
                   If this is a new subscription, please open the confirmation

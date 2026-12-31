@@ -5,9 +5,15 @@ const log = createLogger("turnstile");
 const VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const VERIFY_TIMEOUT_MS = 5000;
 
+export type TurnstileFailureReason =
+  | "missing-token"
+  | "http-error"
+  | "rejected"
+  | "network-error";
+
 export interface TurnstileResult {
   ok: boolean;
-  reason?: string;
+  reason?: TurnstileFailureReason;
 }
 
 export function isTurnstileEnabled(): boolean {
