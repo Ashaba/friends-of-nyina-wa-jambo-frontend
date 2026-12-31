@@ -3,8 +3,16 @@ import { describe, expect, it } from "vitest";
 import { SiteFooter } from "./site-footer";
 
 describe("SiteFooter", () => {
-  it("renders phone and WhatsApp contact links", () => {
+  it("renders email, phone, and WhatsApp contact links", () => {
     render(<SiteFooter />);
+
+    const emailLink = screen.getByRole("link", {
+      name: /info@friendsofnyinawajambo\.org/i,
+    });
+    expect(emailLink.getAttribute("href")).toBe(
+      "mailto:info@friendsofnyinawajambo.org"
+    );
+    expect(emailLink.getAttribute("target")).toBeNull();
 
     const phoneLink = screen.getByRole("link", {
       name: /\+256 782 605 693/i,
