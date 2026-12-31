@@ -129,12 +129,12 @@ export function NewsletterContent(): React.JSX.Element {
                   <CheckCircle2 className="h-8 w-8 text-primary" />
                 </div>
                 <h2 className="font-serif text-2xl font-bold text-foreground">
-                  Check Your Email to Confirm
+                  Almost Done &mdash; Check Your Email
                 </h2>
                 <p className="leading-relaxed text-muted-foreground">
-                  We&rsquo;ve sent a confirmation link to your email address.
-                  Please open it to complete your subscription to Friends of
-                  Nyina wa Jambo.
+                  If this is a new subscription, please open the confirmation
+                  link we sent to your email address to complete it.
+                  Already-subscribed addresses have been updated.
                 </p>
                 <Button
                   onClick={() => setSubmitted(false)}
@@ -247,7 +247,7 @@ export function NewsletterContent(): React.JSX.Element {
                     </div>
                   )}
 
-                  <TurnstileWidget resetKey={turnstileResetKey} />
+                  <TurnstileWidget key={turnstileResetKey} />
 
                   <Button
                     type="submit"
